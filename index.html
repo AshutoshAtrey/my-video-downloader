@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Private Video Downloader</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1020;--panel:#151f35;--line:#2a3856;--text:#f1f5ff;--muted:#a7b4ce;--accent:#83a2ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#111d3b,#080d18 65%);font:16px system-ui;color:var(--text)}
+main{max-width:760px;margin:36px auto;padding:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+h1{margin:0;font-size:clamp(25px,5vw,36px)}p{color:var(--muted);line-height:1.5}
+label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1325;color:var(--text);font:inherit}
+button{margin-top:16px;padding:12px 18px;border:0;border-radius:11px;background:var(--accent);color:#081027;font-weight:700;cursor:pointer}
+#result{margin-top:14px;color:var(--muted);overflow-wrap:anywhere}.tip{font-size:13px;border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
+</style></head><body><main><section class="card">
+<h1>Private Video Downloader</h1>
+<p>Download video files you own or have permission to download, from a direct video-file link.</p>
+<label for="name">File name (optional)</label><input id="name" placeholder="my-video">
+<label for="url">Direct video file URL</label><input id="url" type="url" placeholder="https://example.com/video.mp4">
+<label for="quality">Quality / source</label><select id="quality"><option value="">Use the direct link as provided</option><option>720p source</option><option>1080p source</option><option>1440p source</option><option>2160p / 4K source</option></select>
+<button id="download">Download video</button><div id="result" role="status"></div>
+<p class="tip">This page does not extract or bypass downloads from YouTube. For YouTube videos, use the creator's authorized download link or YouTube's official download options. A quality label does not convert a source; use a direct file URL that actually contains that quality.</p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+$('download').onclick=()=>{
+ const raw=$('url').value.trim();let u;
+ try{u=new URL(raw)}catch{$('result').textContent='Enter a valid direct video-file URL.';return}
+ if(!['http:','https:'].includes(u.protocol)){$('result').textContent='Only http/https links are supported.';return}
+ if(/youtube\.com|youtu\.be/i.test(u.hostname)){$('result').textContent='YouTube watch links are not direct video files. Use an authorized direct download link.';return}
+ const a=document.createElement('a');a.href=u.href;
+ const name=$('name').value.trim().replace(/[^a-z0-9._-]/gi,'_');
+ if(name)a.download=name.includes('.')?name:name+'.mp4';
+ a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove();
+ $('result').textContent='Your browser opened the direct file link. If it previews instead, use the host’s download option.';
+};
+</script></body></html>
